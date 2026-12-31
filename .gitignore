@@ -1,0 +1,16 @@
+build/
+.build/
+.swiftpm/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+*.ipa
+*.xcarchive
+*.mobileprovision
+*.p12
+*.p8
+*.cer
+*.key
+.env
+.DS_Store
+node_modules/

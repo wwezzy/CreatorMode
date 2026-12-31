@@ -1,0 +1,46 @@
+name: Creator Mode iOS
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  basic:
+    runs-on: macos-26
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Basic for a physical iPhone and package for local signing
+        run: bash Scripts/unsigned.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CreatorMode-Basic-unsigned
+          path: build/CreatorMode-Basic-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Swift core and XCTest
+        run: swift test
+      - name: Web filters in DOM fixtures
+        run: |
+          npm install --prefix "$RUNNER_TEMP/dom" --ignore-scripts --no-audit --no-fund jsdom@31.3.0
+          swiftc Core/*.swift QA/main.swift -o "$RUNNER_TEMP/filter"
+          "$RUNNER_TEMP/filter" > "$RUNNER_TEMP/rules.json"
+          NODE_PATH="$RUNNER_TEMP/dom/node_modules" node QA/dom.cjs "$RUNNER_TEMP/rules.json"
+      - name: Basic iOS build and simulator tests
+        env:
+          CREATOR_DERIVED: ${{ runner.temp }}/CreatorBuild
+        run: bash Scripts/check.sh Basic
+  full:
+    needs: basic
+    runs-on: macos-26
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Full iOS build and extension checks
+        run: bash Scripts/check.sh Full

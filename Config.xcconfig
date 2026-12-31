@@ -1,0 +1,4 @@
+// Set a globally unique reverse-DNS prefix once, before signing.
+CREATOR_PREFIX = io.github.wwezzy.creatormode
+CREATOR_GROUP = group.$(CREATOR_PREFIX).full
+// DEVELOPMENT_TEAM = ABCDE12345

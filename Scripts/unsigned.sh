@@ -11,7 +11,7 @@ app="$derived/Build/Products/Release-iphoneos/Basic.app"
 test -s "$app/Guard.js"
 test -s "$app/Assets.car"
 test ! -d "$app/PlugIns"
-xcrun lipo -verify_arch arm64 "$app/Basic"
+xcrun lipo "$app/Basic" -verify_arch arm64
 plutil -lint "$app/Info.plist"
 ditto "$app" "$work/Payload/Basic.app"
 out="$PWD/build/CreatorMode-Basic-unsigned.ipa"
